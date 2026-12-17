@@ -1,0 +1,104 @@
+name: Set Project completion date
+
+on:
+  issues:
+    types:
+      - closed
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  set-completed-date:
+    name: Set Completed date on linked Project items
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Project token
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Add a repository secret named PROJECT_TOKEN with GitHub Projects access."
+            exit 1
+          fi
+
+      - name: Set Completed date
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          ISSUE_NODE_ID: ${{ github.event.issue.node_id }}
+          ISSUE_CLOSED_AT: ${{ github.event.issue.closed_at }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          COMPLETED_DATE="${ISSUE_CLOSED_AT%%T*}"
+          echo "Issue closed date: $COMPLETED_DATE"
+
+          PROJECT_ITEMS=$(gh api graphql \
+            -f query='
+              query($issueId: ID!) {
+                node(id: $issueId) {
+                  ... on Issue {
+                    projectItems(first: 100) {
+                      nodes {
+                        id
+                        project {
+                          id
+                          title
+                          fields(first: 100) {
+                            nodes {
+                              ... on ProjectV2Field {
+                                id
+                                name
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }' \
+            -f issueId="$ISSUE_NODE_ID")
+
+          ITEM_COUNT=$(echo "$PROJECT_ITEMS" | jq '.data.node.projectItems.nodes | length')
+          if [ "$ITEM_COUNT" -eq 0 ]; then
+            echo "This issue is not linked to any GitHub Projects. Nothing to update."
+            exit 0
+          fi
+
+          UPDATED=0
+          while IFS= read -r ITEM; do
+            PROJECT_ID=$(echo "$ITEM" | jq -r '.project.id')
+            PROJECT_TITLE=$(echo "$ITEM" | jq -r '.project.title')
+            ITEM_ID=$(echo "$ITEM" | jq -r '.id')
+            FIELD_ID=$(echo "$ITEM" | jq -r '[.project.fields.nodes[]? | select(.name == "Completed") | .id][0] // empty')
+
+            if [ -z "$FIELD_ID" ]; then
+              echo "Project '$PROJECT_TITLE' has no date field named Completed; skipping."
+              continue
+            fi
+
+            gh api graphql \
+              -f query='
+                mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $date: Date!) {
+                  updateProjectV2ItemFieldValue(input: {
+                    projectId: $projectId
+                    itemId: $itemId
+                    fieldId: $fieldId
+                    value: { date: $date }
+                  }) {
+                    projectV2Item { id }
+                  }
+                }' \
+              -f projectId="$PROJECT_ID" \
+              -f itemId="$ITEM_ID" \
+              -f fieldId="$FIELD_ID" \
+              -f date="$COMPLETED_DATE"
+
+            echo "Updated Completed date in Project '$PROJECT_TITLE'."
+            UPDATED=$((UPDATED + 1))
+          done < <(echo "$PROJECT_ITEMS" | jq -c '.data.node.projectItems.nodes[]?')
+
+          echo "Finished. Updated items: $UPDATED"
