@@ -49,6 +49,9 @@
 
 ```text
 project/
+├── .github/
+│   └── workflows/
+│       └── set-completed-date.yml
 ├── Backend/
 │   └── app.py
 ├── Frotnend/
