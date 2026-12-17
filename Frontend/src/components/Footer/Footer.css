@@ -1,0 +1,148 @@
+/* ==========================================================================
+   СТИЛИ ДЛЯ МОДАЛЬНОГО ОКНА (ПОЛИТИКА И СОГЛАШЕНИЕ)
+   ========================================================================== */
+
+/* Превращаем ссылки в футере в интерактивные кнопки */
+.footer__legal-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  transition: color 0.2s ease;
+}
+
+.footer__legal-btn:hover {
+  text-decoration: none;
+  color: #2563EB; /* Окрашивается в синий бренд-цвет при наведении */
+}
+
+/* Задний фон (оверлей) — растягивается на весь экран и размывает фон */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4); /* Полупрозрачный черный цвет */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; /* Чтобы модалка была поверх шапки и других элементов */
+  backdrop-filter: blur(4px); /* Трендовое размытие заднего плана */
+}
+
+/* Само белое окошко с текстом */
+.modal-content {
+  background: #ffffff;
+  padding: 35px;
+  border-radius: 16px;
+  max-width: 650px; /* Ограничиваем ширину, чтобы текст было удобно читать */
+  width: 90%;       /* Адаптивность под мобилки */
+  max-height: 80vh; /* Ограничение по высоте (80% от экрана) */
+  overflow-y: auto; /* Появляется внутренний скролл, если текст не влезает */
+  position: relative;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  animation: fadeInModal 0.3s ease; /* Плавное появление */
+}
+
+/* Анимация красивого выплывания модалки */
+@keyframes fadeInModal {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Кнопка закрытия (крестик) */
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+  color: #9ca3af;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-close:hover {
+  color: #1f2937;
+  transform: scale(1.1);
+}
+
+/* Оформление юридического текста внутри модалки */
+.modal-text {
+  color: #374151; /* Комфортный для чтения темно-серый цвет */
+  line-height: 1.6;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  margin-bottom: 25px;
+  font-size: 1.6rem;
+  color: #111827;
+  padding-right: 30px; /* Чтобы заголовок не налезал на крестик */
+}
+
+.modal-text h3 {
+  font-size: 1.2rem;
+  margin-top: 25px;
+  margin-bottom: 12px;
+  color: #111827;
+}
+
+.modal-text p {
+  margin-bottom: 14px;
+}
+
+.modal-text ul {
+  margin-bottom: 16px;
+  padding-left: 20px;
+}
+
+.modal-text li {
+  margin-bottom: 8px;
+  list-style-type: disc; /* Маркированный список */
+}
+
+.modal-text strong {
+  color: #111827;
+}
+
+/* Красивые ссылки для email внутри документов */
+.modal-text a {
+  color: #2563EB;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.modal-text a:hover {
+  text-decoration: underline;
+}
+
+/* Настройка скроллбара (колесика прокрутки) внутри модалки для Chromium браузеров */
+.modal-content::-webkit-scrollbar {
+  width: 8px;
+}
+.modal-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+.modal-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.modal-content::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
